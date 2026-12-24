@@ -1,6 +1,54 @@
 #include "HLEngine.h"
 
+#include <iostream>
+
 namespace  HardLight
 {
+    bool HLEngine::Init()
+    {   
+        if (!SDL_Init(SDL_INIT_VIDEO))
+        {
+            std::cerr << "SDL initialization failed: " << SDL_GetError() << '\n';
+            return false;
+        }
 
+        this->window = SDL_CreateWindow("HardLight Engine",800,600,SDL_WINDOW_RESIZABLE | SDL_WINDOW_VULKAN);
+
+        if (this->window == nullptr)
+        {
+            std::cerr << "Window creation failed: " << SDL_GetError() << '\n';
+
+            SDL_Quit();
+            return false;
+        }
+
+        this->running = true;
+        return true;
+    }
+
+    void HLEngine::Run()
+    {
+        SDL_Event event;
+
+        while (this->running)
+        {
+            while (SDL_PollEvent(&event))
+            {
+                if (event.type == SDL_EVENT_QUIT)
+                {
+                    this->running = false;
+                }
+            }
+        }        
+    }
+
+    void HLEngine::Quit()
+    {
+        if (this->window != nullptr)
+        {
+            SDL_DestroyWindow(this->window);
+            this->window = nullptr;
+        }
+        SDL_Quit();
+    }
 }
