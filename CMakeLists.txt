@@ -10,6 +10,7 @@ find_package(Vulkan REQUIRED)
 
 add_executable(hle
     src/main.cpp
+    src/HLEngine.cpp
 )
 
 target_link_libraries(hle PRIVATE SDL3::SDL3 Vulkan::Vulkan)
