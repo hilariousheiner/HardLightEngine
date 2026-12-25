@@ -40,6 +40,7 @@ namespace  HardLight
                 {
                     this->Quit();
                 }
+                this->inputsSystem->HandleEvent(event);
             }
         }        
     }

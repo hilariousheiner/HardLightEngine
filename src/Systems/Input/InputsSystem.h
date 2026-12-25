@@ -10,5 +10,7 @@ namespace HardLight
     {
     public:
         InputsSystem(HLEngine &hlEngine);
+
+        void HandleEvent(SDL_Event &event);
     };
 } 
