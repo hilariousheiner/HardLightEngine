@@ -38,7 +38,7 @@ namespace  HardLight
             {
                 if (event.type == SDL_EVENT_QUIT)
                 {
-                    this->running = false;
+                    this->Quit();
                 }
             }
         }        
