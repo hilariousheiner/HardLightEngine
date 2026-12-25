@@ -4,7 +4,7 @@
 
 namespace  HardLight
 {
-    bool HLEngine::Init()
+    bool HLEngine::Initialize()
     {   
         if (!SDL_Init(SDL_INIT_VIDEO))
         {
@@ -26,7 +26,7 @@ namespace  HardLight
         return true;
     }
 
-    void HLEngine::Run()
+    void HLEngine::MainLoop()
     {
         SDL_Event event;
 
@@ -42,7 +42,7 @@ namespace  HardLight
         }        
     }
 
-    void HLEngine::Quit()
+    void HLEngine::Terminate()
     {
         if (this->window != nullptr)
         {
