@@ -3,6 +3,10 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_video.h>
 
+#include <memory>
+
+#include "Systems/Input/InputsSystem.h"
+
 namespace HardLight
 {
     class HLEngine
@@ -13,8 +17,11 @@ namespace HardLight
         void Terminate();
 
         void Quit();
+
     private:
         SDL_Window *window;
         bool running = false;
+
+        std::unique_ptr<InputsSystem> inputsSystem;
     };
 }

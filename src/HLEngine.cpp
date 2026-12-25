@@ -6,6 +6,8 @@ namespace  HardLight
 {
     bool HLEngine::Initialize()
     {   
+        this->inputsSystem = std::make_unique<InputsSystem>(*this);
+
         if (!SDL_Init(SDL_INIT_VIDEO))
         {
             std::cerr << "SDL initialization failed: " << SDL_GetError() << '\n';
@@ -21,7 +23,7 @@ namespace  HardLight
             SDL_Quit();
             return false;
         }
-
+        
         this->running = true;
         return true;
     }
