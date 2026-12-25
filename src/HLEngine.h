@@ -12,6 +12,7 @@ namespace HardLight
         void MainLoop();
         void Terminate();
 
+        void Quit();
     private:
         SDL_Window *window;
         bool running = false;

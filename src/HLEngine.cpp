@@ -51,4 +51,9 @@ namespace  HardLight
         }
         SDL_Quit();
     }
+
+    void HLEngine::Quit()
+    {
+        this->running = false;
+    }
 }
