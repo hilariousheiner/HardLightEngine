@@ -10,8 +10,9 @@ find_package(Vulkan REQUIRED)
 
 add_executable(hle
     src/main.cpp
-    src/Systems/ASystem.cpp
     src/HLEngine.cpp
+    src/Systems/ASystem.cpp
+    src/Systems/Input/InputsSystem.cpp
 )
 
 target_link_libraries(hle PRIVATE SDL3::SDL3 Vulkan::Vulkan)
