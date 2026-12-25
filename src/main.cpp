@@ -4,11 +4,11 @@ int main(int argc, char* argv[])
 {
     HardLight::HLEngine hlEngine; 
 
-    if(!hlEngine.Init())
+    if(!hlEngine.Initialize())
     {
         return 1;
     }
-    hlEngine.Run();
-    hlEngine.Quit();
+    hlEngine.MainLoop();
+    hlEngine.Terminate();
     return 0;
 }
