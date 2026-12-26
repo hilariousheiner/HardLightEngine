@@ -1,13 +1,15 @@
 #include "HLEngine.h"
 
 #include <iostream>
+#include <memory>
 
 namespace  HardLight
 {
     bool HLEngine::Initialize()
     {   
         this->inputsSystem = std::make_unique<InputsSystem>(*this);
-
+        this->soundsSystem = std::make_unique<SoundsSystem>(*this);
+   
         if (!SDL_Init(SDL_INIT_VIDEO))
         {
             std::cerr << "SDL initialization failed: " << SDL_GetError() << '\n';

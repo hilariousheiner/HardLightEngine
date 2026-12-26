@@ -6,6 +6,7 @@
 #include <memory>
 
 #include "Systems/Input/InputsSystem.h"
+#include "Systems/Sound/SoundsSystem.h"
 
 namespace HardLight
 {
@@ -23,5 +24,6 @@ namespace HardLight
         bool running = false;
 
         std::unique_ptr<InputsSystem> inputsSystem;
+        std::unique_ptr<SoundsSystem> soundsSystem;
     };
 }
