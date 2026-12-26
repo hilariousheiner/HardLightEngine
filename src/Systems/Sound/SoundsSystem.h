@@ -10,5 +10,9 @@ namespace  HardLight
     {
     public:
         SoundsSystem(HLEngine &hlEngine);
+    
+        void GenerateSamples(float* buffer, int sampleCount);
+
+        double phase = 0.0;
     };
 }
