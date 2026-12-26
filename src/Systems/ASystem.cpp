@@ -7,6 +7,7 @@ namespace HardLight
         : hlEngine(hlEngine)
     { }
 
-    void ASystem::HandleEvent(SDL_Event& event)
-    { }
+    bool ASystem::Initialize() { return true; }
+    void ASystem::HandleEvent(SDL_Event& event) {}
+    void ASystem::Terminate() {}
 }

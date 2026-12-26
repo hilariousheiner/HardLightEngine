@@ -12,7 +12,10 @@ namespace HardLight
         ASystem(HLEngine &hlEngine);
         virtual ~ASystem() = default;
 
+        virtual bool Initialize();
         virtual void HandleEvent(SDL_Event& event);
+        virtual void Terminate(); 
+
     protected: 
         HLEngine &hlEngine;
     };
