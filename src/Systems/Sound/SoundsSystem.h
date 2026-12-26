@@ -13,6 +13,7 @@ namespace  HardLight
     
         void GenerateSamples(float* buffer, int sampleCount);
 
+    private:
         double phase = 0.0;
     };
 }
