@@ -7,7 +7,6 @@
 
 namespace  HardLight
 {
-    constexpr int SAMPLE_RATE = 48000;
     constexpr float FREQUENCY = 440.0f;
     constexpr float AMPLITUDE = 0.2f;
 
@@ -17,26 +16,40 @@ namespace  HardLight
         : ASystem(hlEngine)
     { 
         SDL_InitSubSystem(SDL_INIT_AUDIO);
+    }
 
+    bool SoundsSystem::Initialize()
+    {
         const SDL_AudioSpec spec = 
         {
             SDL_AUDIO_F32,
             1,
-            SAMPLE_RATE
+            this->SampleRate
         };
 
-        SDL_AudioStream* stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK,&spec,audioCallback, this);
+        this->stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK,&spec,audioCallback, this);
 
-        if (!stream)
+        if (!this->stream)
         {
             SDL_Log("Audio initialization failed: %s", SDL_GetError());
+            return false;
         }
-        SDL_ResumeAudioStreamDevice(stream);
+
+        SDL_ResumeAudioStreamDevice(this->stream);
+        return true;
+    }
+
+    void SoundsSystem::Terminate()
+    {
+        if(this->stream)
+        {
+            SDL_DestroyAudioStream(this->stream);
+        }
     }
 
     void SoundsSystem::GenerateSamples(float* buffer, int sampleCount)
     {
-        const double phaseIncrement = 2.0 * M_PI * FREQUENCY / SAMPLE_RATE;
+        const double phaseIncrement = 2.0 * M_PI * FREQUENCY / this->SampleRate;
 
         for (int i = 0; i < sampleCount; i++)
         {
