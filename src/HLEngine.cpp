@@ -1,6 +1,5 @@
 #include "HLEngine.h"
 
-#include <iostream>
 #include <memory>
 
 namespace  HardLight
@@ -11,23 +10,8 @@ namespace  HardLight
         this->inputsSystem = std::make_unique<InputsSystem>(*this);
         this->soundsSystem = std::make_unique<SoundsSystem>(*this);
    
+        this->graphicsSystem->Initialize();
         this->soundsSystem->Initialize();
-
-        if (!SDL_Init(SDL_INIT_VIDEO))
-        {
-            std::cerr << "SDL initialization failed: " << SDL_GetError() << '\n';
-            return false;
-        }
-
-        this->window = SDL_CreateWindow("HardLight Engine",800,600,SDL_WINDOW_RESIZABLE | SDL_WINDOW_VULKAN);
-
-        if (!this->window)
-        {
-            std::cerr << "Window creation failed: " << SDL_GetError() << '\n';
-
-            SDL_Quit();
-            return false;
-        }
         
         this->running = true;
         return true;
@@ -52,13 +36,8 @@ namespace  HardLight
 
     void HLEngine::Terminate()
     {
+        this->graphicsSystem->Terminate();
         this->soundsSystem->Terminate();
-
-        if (this->window)
-        {
-            SDL_DestroyWindow(this->window);
-            this->window = nullptr;
-        }
         SDL_Quit();
     }
 
