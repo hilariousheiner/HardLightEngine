@@ -7,11 +7,11 @@ namespace  HardLight
 {
     bool HLEngine::Initialize()
     {   
+        this->graphicsSystem = std::make_unique<GraphicsSystem>(*this); 
         this->inputsSystem = std::make_unique<InputsSystem>(*this);
         this->soundsSystem = std::make_unique<SoundsSystem>(*this);
    
         this->soundsSystem->Initialize();
-
 
         if (!SDL_Init(SDL_INIT_VIDEO))
         {
