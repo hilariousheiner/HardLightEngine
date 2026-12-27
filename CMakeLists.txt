@@ -12,6 +12,7 @@ add_executable(hle
     src/main.cpp
     src/HLEngine.cpp
     src/Systems/ASystem.cpp
+    src/Systems/Graphics/GraphicsSystem.cpp
     src/Systems/Input/InputsSystem.cpp
     src/Systems/Sound/SoundsSystem.cpp
 )
