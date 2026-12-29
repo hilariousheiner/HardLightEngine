@@ -21,7 +21,6 @@ namespace HardLight
         void Quit();
 
     private:
-        SDL_Window *window;
         bool running = false;
 
         std::unique_ptr<GraphicsSystem> graphicsSystem;
