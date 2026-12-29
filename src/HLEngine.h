@@ -5,6 +5,8 @@
 
 #include <memory>
 
+#include "Managers/VulkanManager.h"
+
 #include "Systems/Graphics/GraphicsSystem.h"
 #include "Systems/Input/InputsSystem.h"
 #include "Systems/Sound/SoundsSystem.h"
@@ -23,6 +25,7 @@ namespace HardLight
     private:
         bool running = false;
 
+        VulkanManager vulkanManager;
         std::unique_ptr<GraphicsSystem> graphicsSystem;
         std::unique_ptr<InputsSystem> inputsSystem;
         std::unique_ptr<SoundsSystem> soundsSystem;

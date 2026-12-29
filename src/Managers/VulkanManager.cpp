@@ -2,5 +2,8 @@
 
 namespace HardLight
 {
+    VulkanManager::VulkanManager()
+    {
 
+    }
 }
