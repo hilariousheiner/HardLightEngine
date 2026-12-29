@@ -6,10 +6,8 @@ namespace HardLight
 {
     GraphicsSystem::GraphicsSystem(HLEngine &hlEngine)
         : ASystem(hlEngine)
-    { 
-        SDL_Init(SDL_INIT_VIDEO);
-    }
-    
+    { }
+
     bool GraphicsSystem::Initialize()
     {
         this->window = SDL_CreateWindow("HardLight Engine",GraphicsSystem::Width,GraphicsSystem::Height,SDL_WINDOW_VULKAN);

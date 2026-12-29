@@ -11,5 +11,9 @@ namespace HardLight
     {
     public: 
         VulkanManager();
+        
+    private:
+        vk::raii::Context context;
+        vk::raii::Instance instance = nullptr;
     };
 }
