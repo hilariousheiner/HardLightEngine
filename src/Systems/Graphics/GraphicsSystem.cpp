@@ -2,8 +2,6 @@
 
 #include "../../HLEngine.h"
 
-#include <iostream>
-
 namespace HardLight
 {
     GraphicsSystem::GraphicsSystem(HLEngine &hlEngine)
@@ -11,17 +9,16 @@ namespace HardLight
     { 
         SDL_Init(SDL_INIT_VIDEO);
     }
-
+    
     bool GraphicsSystem::Initialize()
     {
-        this->window = SDL_CreateWindow("HardLight Engine",800,600,SDL_WINDOW_RESIZABLE | SDL_WINDOW_VULKAN);
+        this->window = SDL_CreateWindow("HardLight Engine",GraphicsSystem::Width,GraphicsSystem::Height,SDL_WINDOW_VULKAN);
 
         if (!this->window)
         {
-            std::cerr << "Window creation failed: " << SDL_GetError() << '\n';
+            SDL_Log("Window creation failed: %s", SDL_GetError());
             return false;
         }
-
         return true;
     }
 

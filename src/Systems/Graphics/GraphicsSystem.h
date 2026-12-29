@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../ASystem.h"
+
 #include <SDL3/SDL_video.h>
 
 namespace HardLight
@@ -16,6 +17,9 @@ namespace HardLight
         void Terminate() override;
     
     private:
+        static constexpr uint32_t Width = 800;
+        static constexpr uint32_t Height = 600;
+
         SDL_Window *window;
     };
 }
