@@ -11,6 +11,7 @@ find_package(Vulkan REQUIRED)
 add_executable(hle
     src/main.cpp
     src/HLEngine.cpp
+    src/Managers/VulkanManager.cpp
     src/Systems/ASystem.cpp
     src/Systems/Graphics/GraphicsSystem.cpp
     src/Systems/Input/InputsSystem.cpp
