@@ -4,6 +4,8 @@
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_vulkan.h>
 
+#include <ranges>
+
 namespace HardLight
 {
     VulkanManager::VulkanManager()
@@ -38,5 +40,65 @@ namespace HardLight
         };
 
         this->instance = vk::raii::Instance(this->context, createInfo);
+    }
+    
+    bool VulkanManager::pickPhysicalDevice()
+    {
+        auto physicalDevices = this->instance.enumeratePhysicalDevices();
+        
+        if (physicalDevices.empty())
+        {
+            //throw std::runtime_error("failed to find GPUs with Vulkan support!");
+            SDL_Log("Failed to find GPUs with Vulkan support!");
+            return false;
+        }
+
+        for (auto physicalDeviceIt : physicalDevices)
+        {
+            if(this->isDeviceSuitable(physicalDeviceIt))
+            {
+                this->physicalDevice = physicalDeviceIt;    
+                break;
+            }
+        }
+
+        if(this->physicalDevice == nullptr)
+        {
+            SDL_Log("Failed to find suitable GPU!");
+            return false;
+        }
+
+        return true;
+    }
+
+    bool VulkanManager::isDeviceSuitable(vk::raii::PhysicalDevice const & physicalDevice)
+    {
+        // Check if the physicalDevice supports the Vulkan 1.3 API version
+		bool supportsVulkan1_3 = physicalDevice.getProperties().apiVersion >= vk::ApiVersion13;
+
+		// Check if any of the queue families support graphics operations
+		auto queueFamilies    = physicalDevice.getQueueFamilyProperties();
+		bool supportsGraphics = std::ranges::any_of(queueFamilies, [](auto const &qfp) { return !!(qfp.queueFlags & vk::QueueFlagBits::eGraphics); });
+
+		// Check if all required physicalDevice extensions are available
+		auto availableDeviceExtensions = physicalDevice.enumerateDeviceExtensionProperties();
+		bool supportsAllRequiredExtensions =
+		    std::ranges::all_of(this->requiredDeviceExtension,
+		                        [&availableDeviceExtensions](auto const &requiredDeviceExtension) {
+			                        return std::ranges::any_of(availableDeviceExtensions,
+			                                                   [requiredDeviceExtension](auto const &availableDeviceExtension) { return strcmp(availableDeviceExtension.extensionName, requiredDeviceExtension) == 0; });
+		                        });
+
+		// Check if the physicalDevice supports the required features
+		auto features                 = physicalDevice.template getFeatures2<vk::PhysicalDeviceFeatures2,
+		                                                                     vk::PhysicalDeviceVulkan11Features,
+		                                                                     vk::PhysicalDeviceVulkan13Features,
+		                                                                     vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT>();
+		bool supportsRequiredFeatures = features.template get<vk::PhysicalDeviceVulkan11Features>().shaderDrawParameters &&
+		                                features.template get<vk::PhysicalDeviceVulkan13Features>().dynamicRendering &&
+		                                features.template get<vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT>().extendedDynamicState;
+
+		// Return true if the physicalDevice meets all the criteria
+		return supportsVulkan1_3 && supportsGraphics && supportsAllRequiredExtensions && supportsRequiredFeatures;
     }
 }

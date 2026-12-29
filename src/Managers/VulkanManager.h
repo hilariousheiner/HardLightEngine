@@ -11,9 +11,18 @@ namespace HardLight
     {
     public: 
         VulkanManager();
-        
+
     private:
+        bool pickPhysicalDevice();
+        bool isDeviceSuitable(vk::raii::PhysicalDevice const & physicalDevice);
+
         vk::raii::Context context;
         vk::raii::Instance instance = nullptr;
+        vk::raii::PhysicalDevice physicalDevice = nullptr;
+
+        std::vector<const char *> requiredDeviceExtension = 
+        {
+	        vk::KHRSwapchainExtensionName
+        };
     };
 }
