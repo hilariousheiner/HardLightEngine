@@ -39,6 +39,7 @@ namespace HardLight
         };
 
         this->instance = vk::raii::Instance(this->context, createInfo);
+        this->pickPhysicalDevice();
     }
     
     bool VulkanManager::pickPhysicalDevice()
