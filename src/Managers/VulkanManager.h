@@ -22,7 +22,9 @@ namespace HardLight
 
         std::vector<const char *> requiredDeviceExtension = 
         {
-	        vk::KHRSwapchainExtensionName
+	        vk::KHRSwapchainExtensionName,
+            vk::KHRAccelerationStructureExtensionName,
+            vk::KHRRayQueryExtensionName
         };
     };
 }
