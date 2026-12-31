@@ -20,13 +20,22 @@ namespace HardLight
         
         void createLogicalDevice();
         
+        void createSwapChain(); 
+        vk::Extent2D chooseSwapExtent(vk::SurfaceCapabilitiesKHR const &capabilities);
+
         vk::raii::Context context;
         vk::raii::Instance instance = nullptr;
         vk::raii::PhysicalDevice physicalDevice = nullptr;
         vk::raii::Device device = nullptr;
         vk::raii::Queue graphicsQueue = nullptr;
         vk::raii::SurfaceKHR surface = nullptr;
-        
+        vk::Extent2D drawableSize;
+
+        vk::raii::SwapchainKHR swapChain = nullptr;
+        std::vector<vk::Image> swapChainImages;
+        vk::SurfaceFormatKHR swapChainSurfaceFormat;
+        vk::Extent2D swapChainExtent;
+
         std::vector<const char *> requiredDeviceExtension = 
         {
 	        vk::KHRSwapchainExtensionName,
