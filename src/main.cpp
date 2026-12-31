@@ -8,7 +8,7 @@ int main(int argc, char* argv[])
 {
     sqlite3* db = nullptr;
 
-    if (sqlite3_open("example/game.hlpk", &db) != SQLITE_OK)
+    if (sqlite3_open("examples/example1.hlpk", &db) != SQLITE_OK)
     {
         SDL_Log("Failed to open database: %s.\n", sqlite3_errmsg(db));
         sqlite3_close(db);
