@@ -7,6 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(SDL3 REQUIRED CONFIG)
 find_package(Vulkan REQUIRED)
+find_package(SQLite3 REQUIRED)
 
 add_executable(hle
     src/main.cpp
@@ -18,4 +19,4 @@ add_executable(hle
     src/Systems/Sound/SoundsSystem.cpp
 )
 
-target_link_libraries(hle PRIVATE SDL3::SDL3 Vulkan::Vulkan)
+target_link_libraries(hle PRIVATE SDL3::SDL3 Vulkan::Vulkan SQLite3::SQLite3)
