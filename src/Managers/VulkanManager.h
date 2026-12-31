@@ -23,6 +23,8 @@ namespace HardLight
         void createSwapChain(); 
         vk::Extent2D chooseSwapExtent(vk::SurfaceCapabilitiesKHR const &capabilities);
 
+        void createImageViews();
+
         vk::raii::Context context;
         vk::raii::Instance instance = nullptr;
         vk::raii::PhysicalDevice physicalDevice = nullptr;
@@ -35,6 +37,7 @@ namespace HardLight
         std::vector<vk::Image> swapChainImages;
         vk::SurfaceFormatKHR swapChainSurfaceFormat;
         vk::Extent2D swapChainExtent;
+        std::vector<vk::raii::ImageView> swapChainImageViews;
 
         std::vector<const char *> requiredDeviceExtension = 
         {

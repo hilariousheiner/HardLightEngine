@@ -63,6 +63,25 @@ namespace HardLight
         this->pickPhysicalDevice();
         this->createLogicalDevice();
         this->createSwapChain();
+        this->createImageViews();
+    }
+
+    void VulkanManager::createImageViews()
+    {
+        assert(this->swapChainImageViews.empty());
+
+		vk::ImageViewCreateInfo imageViewCreateInfo
+        {
+            .viewType         = vk::ImageViewType::e2D,
+		    .format           = swapChainSurfaceFormat.format,
+		    .subresourceRange = {vk::ImageAspectFlagBits::eColor, 0, 1, 0, 1}
+        };
+
+		for (auto &image : this->swapChainImages)
+		{
+			imageViewCreateInfo.image = image;
+			this->swapChainImageViews.emplace_back(this->device, imageViewCreateInfo);
+		}
     }
 
     static uint32_t chooseSwapMinImageCount(vk::SurfaceCapabilitiesKHR const &surfaceCapabilities)
