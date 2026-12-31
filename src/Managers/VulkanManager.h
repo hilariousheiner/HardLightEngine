@@ -15,10 +15,14 @@ namespace HardLight
     private:
         bool pickPhysicalDevice();
         bool isDeviceSuitable(vk::raii::PhysicalDevice const & physicalDevice);
-
+        
+        void createLogicalDevice();
+        
         vk::raii::Context context;
         vk::raii::Instance instance = nullptr;
         vk::raii::PhysicalDevice physicalDevice = nullptr;
+        vk::raii::Device device = nullptr;
+        vk::raii::Queue graphicsQueue = nullptr;
 
         std::vector<const char *> requiredDeviceExtension = 
         {
