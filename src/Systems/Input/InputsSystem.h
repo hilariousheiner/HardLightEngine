@@ -12,5 +12,10 @@ namespace HardLight
         InputsSystem(HLEngine &hlEngine);
 
         void HandleEvent(SDL_Event &event);
+
+    private:
+        void pickGamepad();
+        
+        SDL_Gamepad *gamepad = nullptr;
     };
 } 
