@@ -1,4 +1,5 @@
 #include "HLEngine.h"
+#include "Managers/VulkanManager.h"
 
 #include <memory>
 
@@ -15,6 +16,11 @@ namespace  HardLight
         
         this->running = true;
         return true;
+    }
+
+    VulkanManager* HLEngine::GetVulkanManager()
+    {
+        return &this->vulkanManager;
     }
 
     void HLEngine::MainLoop()

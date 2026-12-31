@@ -22,6 +22,7 @@ namespace HardLight
 
         void Quit();
 
+        VulkanManager* GetVulkanManager();
     private:
         bool running = false;
 

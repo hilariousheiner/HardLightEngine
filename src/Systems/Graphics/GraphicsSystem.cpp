@@ -17,6 +17,8 @@ namespace HardLight
             SDL_Log("Window creation failed: %s", SDL_GetError());
             return false;
         }
+
+        this->hlEngine.GetVulkanManager()->SetSDLWindow(this->window);
         return true;
     }
 

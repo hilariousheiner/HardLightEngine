@@ -12,6 +12,8 @@ namespace HardLight
     public: 
         VulkanManager();
 
+        void SetSDLWindow(SDL_Window* window);
+
     private:
         bool pickPhysicalDevice();
         bool isDeviceSuitable(vk::raii::PhysicalDevice const & physicalDevice);
@@ -23,7 +25,8 @@ namespace HardLight
         vk::raii::PhysicalDevice physicalDevice = nullptr;
         vk::raii::Device device = nullptr;
         vk::raii::Queue graphicsQueue = nullptr;
-
+        vk::raii::SurfaceKHR surface = nullptr;
+        
         std::vector<const char *> requiredDeviceExtension = 
         {
 	        vk::KHRSwapchainExtensionName,
