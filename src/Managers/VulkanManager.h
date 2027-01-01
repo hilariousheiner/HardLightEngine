@@ -28,11 +28,17 @@ namespace HardLight
         void createGraphicsPipeline();
         [[nodiscard]] vk::raii::ShaderModule createShaderModule(const std::vector<char> &code) const;
 
+        void createCommandPool();
+        void createCommandBuffer(); 
+        void recordCommandBuffer(uint32_t imageIndex);
+        void transitionImageLayout(uint32_t imageIndex, vk::ImageLayout old_layout, vk::ImageLayout new_layout, vk::AccessFlags2 src_access_mask, vk::AccessFlags2 dst_access_mask, vk::PipelineStageFlags2 src_stage_mask, vk::PipelineStageFlags2 dst_stage_mask);
+
         vk::raii::Context context;
         vk::raii::Instance instance = nullptr;
         vk::raii::PhysicalDevice physicalDevice = nullptr;
         vk::raii::Device device = nullptr;
         vk::raii::Queue graphicsQueue = nullptr;
+        uint32_t queueIndex = ~0;
         vk::raii::SurfaceKHR surface = nullptr;
         vk::Extent2D drawableSize;
 
@@ -44,6 +50,9 @@ namespace HardLight
 
         vk::raii::PipelineLayout pipelineLayout = nullptr;
         vk::raii::Pipeline graphicsPipeline = nullptr;
+        
+        vk::raii::CommandPool commandPool = nullptr;
+        vk::raii::CommandBuffer commandBuffer = nullptr;
         
         std::vector<const char *> requiredDeviceExtension = 
         {

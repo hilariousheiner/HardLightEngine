@@ -1,10 +1,9 @@
 #include "VulkanManager.h"
-#include "vulkan/vulkan.hpp"
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_init.h>
 
-#include <ranges>
+#include <algorithm>
 #include <limits>
 
 #include <fstream>
@@ -68,7 +67,113 @@ namespace HardLight
         this->createImageViews();
         
         this->createGraphicsPipeline();
+
+		this->createCommandPool();
+		this->createCommandBuffer();
     }
+
+	void VulkanManager::createCommandPool()
+	{
+		vk::CommandPoolCreateInfo poolInfo
+		{
+			.flags = vk::CommandPoolCreateFlagBits::eResetCommandBuffer,                               
+			.queueFamilyIndex = this->queueIndex
+		};
+		this->commandPool = vk::raii::CommandPool(this->device, poolInfo);
+	}
+	void VulkanManager::createCommandBuffer()
+	{
+		vk::CommandBufferAllocateInfo allocInfo
+		{
+			.commandPool = this->commandPool, 
+			.level = vk::CommandBufferLevel::ePrimary, 
+			.commandBufferCount = 1
+		};
+		this->commandBuffer = std::move(vk::raii::CommandBuffers(this->device, allocInfo).front());
+	}
+    void VulkanManager::recordCommandBuffer(uint32_t imageIndex)
+	{
+		this->commandBuffer.begin({});
+
+		// Before starting rendering, transition the swapchain image to vk::ImageLayout::eColorAttachmentOptimal
+		this->transitionImageLayout(
+		    imageIndex,
+		    vk::ImageLayout::eUndefined,
+		    vk::ImageLayout::eColorAttachmentOptimal,
+		    {},                                                        // srcAccessMask (no need to wait for previous operations)
+		    vk::AccessFlagBits2::eColorAttachmentWrite,                // dstAccessMask
+		    vk::PipelineStageFlagBits2::eColorAttachmentOutput,        // srcStage
+		    vk::PipelineStageFlagBits2::eColorAttachmentOutput         // dstStage
+		);
+
+		vk::ClearValue clearColor = vk::ClearColorValue(0.0f, 0.0f, 0.0f, 1.0f);
+		vk::RenderingAttachmentInfo attachmentInfo = 
+		{
+		    .imageView   = this->swapChainImageViews[imageIndex],
+		    .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
+		    .loadOp      = vk::AttachmentLoadOp::eClear,
+		    .storeOp     = vk::AttachmentStoreOp::eStore,
+		    .clearValue  = clearColor
+		};
+		vk::RenderingInfo renderingInfo = 
+		{
+		    .renderArea           = {.offset = {0, 0}, .extent = this->swapChainExtent},
+		    .layerCount           = 1,
+		    .colorAttachmentCount = 1,
+		    .pColorAttachments    = &attachmentInfo};
+
+		this->commandBuffer.beginRendering(renderingInfo);
+		this->commandBuffer.bindPipeline(vk::PipelineBindPoint::eGraphics, *(this->graphicsPipeline));
+		this->commandBuffer.setViewport(0, vk::Viewport(0.0f, 0.0f, static_cast<float>(this->swapChainExtent.width), static_cast<float>(this->swapChainExtent.height), 0.0f, 1.0f));
+		this->commandBuffer.setScissor(0, vk::Rect2D(vk::Offset2D(0, 0), this->swapChainExtent));
+		this->commandBuffer.draw(3, 1, 0, 0);
+		this->commandBuffer.endRendering();
+
+		// After rendering, transition the swapchain image to vk::ImageLayout::ePresentSrcKHR
+		this->transitionImageLayout(
+		    imageIndex,
+		    vk::ImageLayout::eColorAttachmentOptimal,
+		    vk::ImageLayout::ePresentSrcKHR,
+		    vk::AccessFlagBits2::eColorAttachmentWrite,                // srcAccessMask
+		    {},                                                        // dstAccessMask
+		    vk::PipelineStageFlagBits2::eColorAttachmentOutput,        // srcStage
+		    vk::PipelineStageFlagBits2::eBottomOfPipe                  // dstStage
+		);
+		commandBuffer.end();
+	}
+	
+    void VulkanManager::transitionImageLayout(uint32_t imageIndex, vk::ImageLayout old_layout, vk::ImageLayout new_layout, vk::AccessFlags2 src_access_mask, vk::AccessFlags2 dst_access_mask, vk::PipelineStageFlags2 src_stage_mask, vk::PipelineStageFlags2 dst_stage_mask)
+	{
+		vk::ImageMemoryBarrier2 barrier = 
+		{
+			.srcStageMask        = src_stage_mask,
+		    .srcAccessMask       = src_access_mask,
+		    .dstStageMask        = dst_stage_mask,
+		    .dstAccessMask       = dst_access_mask,
+		    .oldLayout           = old_layout,
+		    .newLayout           = new_layout,
+		    .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+		    .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+		    .image               = this->swapChainImages[imageIndex],
+		    .subresourceRange    = 
+			{
+		    	.aspectMask     = vk::ImageAspectFlagBits::eColor,
+		        .baseMipLevel   = 0,
+		        .levelCount     = 1,
+		        .baseArrayLayer = 0,
+		        .layerCount     = 1
+			}
+		};
+
+		vk::DependencyInfo dependency_info = 
+		{
+		    .dependencyFlags         = {},
+		    .imageMemoryBarrierCount = 1,
+		    .pImageMemoryBarriers    = &barrier
+		};
+
+    	this->commandBuffer.pipelineBarrier2(dependency_info);
+	}
 
 	static std::vector<char> readFile(const std::string& filename) 
 	{
@@ -275,18 +380,17 @@ namespace HardLight
         std::vector<vk::QueueFamilyProperties> queueFamilyProperties = physicalDevice.getQueueFamilyProperties();
 
 		// get the first index into queueFamilyProperties which supports both graphics and present
-		uint32_t queueIndex = ~0;
 		for (uint32_t qfpIndex = 0; qfpIndex < queueFamilyProperties.size(); qfpIndex++)
 		{
 			if ((queueFamilyProperties[qfpIndex].queueFlags & vk::QueueFlagBits::eGraphics) &&
 			    physicalDevice.getSurfaceSupportKHR(qfpIndex, *surface))
 			{
 				// found a queue family that supports both graphics and present
-				queueIndex = qfpIndex;
+				this->queueIndex = qfpIndex;
 				break;
 			}
 		}
-		if (queueIndex == ~0)
+		if (this->queueIndex == ~0)
 		{
 			throw std::runtime_error("Could not find a queue for graphics and present -> terminating");
 		}
@@ -307,7 +411,7 @@ namespace HardLight
 		float queuePriority = 0.5f;
 		vk::DeviceQueueCreateInfo deviceQueueCreateInfo
         {
-            .queueFamilyIndex = queueIndex, 
+            .queueFamilyIndex = this->queueIndex, 
             .queueCount = 1, 
             .pQueuePriorities = &queuePriority
         };
@@ -320,7 +424,7 @@ namespace HardLight
 		    .ppEnabledExtensionNames = requiredDeviceExtension.data()};
 
 		this->device        = vk::raii::Device(physicalDevice, deviceCreateInfo);
-		this->graphicsQueue = vk::raii::Queue(device, queueIndex, 0);
+		this->graphicsQueue = vk::raii::Queue(device, this->queueIndex, 0);
     }
 
     bool VulkanManager::pickPhysicalDevice()
