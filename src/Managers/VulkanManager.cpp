@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_init.h>
 
+#include <SDL3/SDL_log.h>
 #include <algorithm>
 #include <limits>
 
@@ -70,7 +71,66 @@ namespace HardLight
 
 		this->createCommandPool();
 		this->createCommandBuffer();
+
+		this->createSyncObjects();
     }
+
+    void VulkanManager::Render()
+	{   
+		vk::Result fenceResult = this->device.waitForFences(*(this->drawFence), vk::True, UINT64_MAX);
+        if (fenceResult != vk::Result::eSuccess)
+		{
+			throw std::runtime_error("failed to wait for fence!");
+		}
+		this->device.resetFences(*(this->drawFence));
+
+		auto [result, imageIndex] = this->swapChain.acquireNextImage(UINT64_MAX, *(this->presentCompleteSemaphore), nullptr);
+		
+		this->recordCommandBuffer(imageIndex);
+
+		this->graphicsQueue.waitIdle();
+
+		vk::PipelineStageFlags waitDestinationStageMask(vk::PipelineStageFlagBits::eColorAttachmentOutput);
+		const vk::SubmitInfo  submitInfo
+		{
+			.waitSemaphoreCount   = 1,                       
+			.pWaitSemaphores      = &*presentCompleteSemaphore,
+		    .pWaitDstStageMask    = &waitDestinationStageMask,
+		    .commandBufferCount   = 1,
+		    .pCommandBuffers      = &*commandBuffer,
+		    .signalSemaphoreCount = 1,
+		    .pSignalSemaphores    = &*renderFinishedSemaphore
+		};
+		this->graphicsQueue.submit(submitInfo, *(this->drawFence));
+
+		const vk::PresentInfoKHR presentInfoKHR
+		{
+			.waitSemaphoreCount = 1, 
+			.pWaitSemaphores = &*renderFinishedSemaphore, 
+			.swapchainCount = 1, 
+			.pSwapchains = &*swapChain, 
+			.pImageIndices = &imageIndex
+		};
+
+		result = this->graphicsQueue.presentKHR(presentInfoKHR);
+		switch (result)
+		{
+		case vk::Result::eSuccess:
+			break;
+		case vk::Result::eSuboptimalKHR:
+			SDL_Log("vk::Queue::presentKHR returned vk::Result::eSuboptimalKHR !\n");
+			break;
+		default:
+			break;        // an unexpected result is returned!
+		}
+	}	
+
+    void VulkanManager::createSyncObjects()
+	{
+ 		this->presentCompleteSemaphore = vk::raii::Semaphore(this->device, vk::SemaphoreCreateInfo());
+  		this->renderFinishedSemaphore  = vk::raii::Semaphore(this->device, vk::SemaphoreCreateInfo());
+  		this->drawFence = vk::raii::Fence(this->device, {.flags = vk::FenceCreateFlagBits::eSignaled});
+	}
 
 	void VulkanManager::createCommandPool()
 	{

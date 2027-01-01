@@ -13,6 +13,7 @@ namespace HardLight
         VulkanManager();
 
         void SetSDLWindow(SDL_Window* window);
+        void Render();
 
     private:
         bool pickPhysicalDevice();
@@ -32,6 +33,8 @@ namespace HardLight
         void createCommandBuffer(); 
         void recordCommandBuffer(uint32_t imageIndex);
         void transitionImageLayout(uint32_t imageIndex, vk::ImageLayout old_layout, vk::ImageLayout new_layout, vk::AccessFlags2 src_access_mask, vk::AccessFlags2 dst_access_mask, vk::PipelineStageFlags2 src_stage_mask, vk::PipelineStageFlags2 dst_stage_mask);
+
+        void createSyncObjects();
 
         vk::raii::Context context;
         vk::raii::Instance instance = nullptr;
@@ -54,6 +57,10 @@ namespace HardLight
         vk::raii::CommandPool commandPool = nullptr;
         vk::raii::CommandBuffer commandBuffer = nullptr;
         
+        vk::raii::Semaphore presentCompleteSemaphore = nullptr;
+        vk::raii::Semaphore renderFinishedSemaphore  = nullptr;
+        vk::raii::Fence drawFence = nullptr;
+
         std::vector<const char *> requiredDeviceExtension = 
         {
 	        vk::KHRSwapchainExtensionName,
