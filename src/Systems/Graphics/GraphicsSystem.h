@@ -14,8 +14,11 @@ namespace HardLight
         GraphicsSystem(HLEngine &hlEngine);
 
         bool Initialize() override;
+                
+        void Render() override;
+        
         void Terminate() override;
-    
+
     private:
         static constexpr uint32_t Width = 800;
         static constexpr uint32_t Height = 600;

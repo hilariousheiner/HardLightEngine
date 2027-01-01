@@ -22,6 +22,11 @@ namespace HardLight
         return true;
     }
 
+    void GraphicsSystem::Render()
+    {
+        SDL_Log("Render");
+    }
+
     void GraphicsSystem::Terminate()
     {
         if (this->window)
