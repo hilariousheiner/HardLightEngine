@@ -24,7 +24,7 @@ namespace HardLight
 
     void GraphicsSystem::Render()
     {
-        SDL_Log("Render");
+        this->hlEngine.GetVulkanManager()->Render();
     }
 
     void GraphicsSystem::Terminate()
