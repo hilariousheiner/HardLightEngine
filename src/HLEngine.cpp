@@ -37,6 +37,8 @@ namespace  HardLight
                 }
                 this->inputsSystem->HandleEvent(event);
             }
+
+            this->graphicsSystem->Render();
         }        
     }
 
