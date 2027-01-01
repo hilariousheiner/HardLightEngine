@@ -44,6 +44,8 @@ namespace  HardLight
 
     void HLEngine::Terminate()
     {
+
+
         this->graphicsSystem->Terminate();
         this->soundsSystem->Terminate();
         SDL_Quit();
