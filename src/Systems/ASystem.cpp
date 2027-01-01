@@ -10,5 +10,6 @@ namespace HardLight
 
     bool ASystem::Initialize() { return true; }
     void ASystem::HandleEvent(SDL_Event& event) {}
+    void ASystem::Render() {}        
     void ASystem::Terminate() {}
 }
