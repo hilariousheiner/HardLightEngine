@@ -125,6 +125,12 @@ namespace HardLight
 		}
 	}	
 
+	
+    void VulkanManager::WaitIdle()
+	{
+		this->device.waitIdle();
+	}
+
     void VulkanManager::createSyncObjects()
 	{
  		this->presentCompleteSemaphore = vk::raii::Semaphore(this->device, vk::SemaphoreCreateInfo());

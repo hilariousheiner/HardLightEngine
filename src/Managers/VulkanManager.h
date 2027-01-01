@@ -15,6 +15,8 @@ namespace HardLight
         void SetSDLWindow(SDL_Window* window);
         void Render();
 
+        void WaitIdle();
+
     private:
         bool pickPhysicalDevice();
         bool isDeviceSuitable(vk::raii::PhysicalDevice const & physicalDevice);
