@@ -4,10 +4,10 @@
 #include <SDL3/SDL_init.h>
 
 #include <SDL3/SDL_log.h>
+#include <SDL3/SDL_stdinc.h>
 #include <algorithm>
+#include <cstdint>
 #include <limits>
-
-#include <fstream>
 
 namespace HardLight
 {
@@ -65,16 +65,19 @@ namespace HardLight
         this->pickPhysicalDevice();
         this->createLogicalDevice();
         this->createSwapChain();
-        this->createImageViews();
-        
-        this->createGraphicsPipeline();
+        this->createImageViews();    
+    }
+
+	void VulkanManager::SetShader(const std::vector<char>& code)
+	{
+    	this->createGraphicsPipeline(code);
 
 		this->createCommandPool();
 		this->createCommandBuffer();
 
 		this->createSyncObjects();
-    }
-
+	}
+        
     void VulkanManager::Render()
 	{   
 		vk::Result fenceResult = this->device.waitForFences(*(this->drawFence), vk::True, UINT64_MAX);
@@ -125,7 +128,6 @@ namespace HardLight
 		}
 	}	
 
-	
     void VulkanManager::WaitIdle()
 	{
 		this->device.waitIdle();
@@ -241,22 +243,9 @@ namespace HardLight
     	this->commandBuffer.pipelineBarrier2(dependency_info);
 	}
 
-	static std::vector<char> readFile(const std::string& filename) 
-	{
-    	std::ifstream file(filename, std::ios::ate | std::ios::binary);
-		if (!file.is_open())
-		{
-			throw std::runtime_error("failed to open file!");
-		}
-		std::vector<char> buffer(file.tellg());
-		file.seekg(0, std::ios::beg);
-		file.read(buffer.data(), static_cast<std::streamsize>(buffer.size()));
-		file.close();
-		return buffer;
-	}
-    void VulkanManager::createGraphicsPipeline()
+    void VulkanManager::createGraphicsPipeline(const std::vector<char> &code)
     {
-		vk::raii::ShaderModule shaderModule = this->createShaderModule(readFile("slang.spv"));
+		vk::raii::ShaderModule shaderModule = this->createShaderModule(code);
 
 		vk::PipelineShaderStageCreateInfo vertShaderStageInfo{.stage = vk::ShaderStageFlagBits::eVertex, .module = shaderModule, .pName = "vertMain"};
 		vk::PipelineShaderStageCreateInfo fragShaderStageInfo{.stage = vk::ShaderStageFlagBits::eFragment, .module = shaderModule, .pName = "fragMain"};

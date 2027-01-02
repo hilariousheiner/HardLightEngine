@@ -2,7 +2,25 @@
 
 #include <SDL3/SDL_log.h>
 
+
+#include <cstdint>
+#include <fstream>
 #include <sqlite3.h>
+#include <vector>
+
+static std::vector<char> readFile(const std::string& filename) 
+{
+    std::ifstream file(filename, std::ios::ate | std::ios::binary);
+	if (!file.is_open())
+	{
+	    throw std::runtime_error("failed to open file!");
+	}
+	std::vector<char> buffer(file.tellg());
+	file.seekg(0, std::ios::beg);
+	file.read(buffer.data(), static_cast<std::streamsize>(buffer.size()));
+	file.close();
+	return buffer;
+}
 
 int main(int argc, char* argv[])
 {
@@ -46,6 +64,10 @@ int main(int argc, char* argv[])
     {
         return 1;
     }
+
+    std::vector<char> code = readFile("slang.spv");
+    hlEngine.GetVulkanManager()->SetShader(code);
+
     hlEngine.MainLoop();
     hlEngine.Terminate();
     return 0;

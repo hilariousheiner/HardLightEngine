@@ -13,6 +13,8 @@ namespace HardLight
         VulkanManager();
 
         void SetSDLWindow(SDL_Window* window);
+        void SetShader(const std::vector<char>& code);
+
         void Render();
 
         void WaitIdle();
@@ -28,7 +30,7 @@ namespace HardLight
 
         void createImageViews();
 
-        void createGraphicsPipeline();
+        void createGraphicsPipeline(const std::vector<char> &code);
         [[nodiscard]] vk::raii::ShaderModule createShaderModule(const std::vector<char> &code) const;
 
         void createCommandPool();

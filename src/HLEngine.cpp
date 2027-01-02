@@ -44,8 +44,7 @@ namespace  HardLight
 
     void HLEngine::Terminate()
     {
-
-
+        this->vulkanManager.WaitIdle();
         this->graphicsSystem->Terminate();
         this->soundsSystem->Terminate();
         SDL_Quit();
