@@ -68,7 +68,7 @@ namespace HardLight
         this->createImageViews();    
     }
 
-	void VulkanManager::SetShader(const std::vector<char>& code)
+	void VulkanManager::SetShader(const std::vector<uint32_t>& code)
 	{
     	this->createGraphicsPipeline(code);
 
@@ -243,7 +243,7 @@ namespace HardLight
     	this->commandBuffer.pipelineBarrier2(dependency_info);
 	}
 
-    void VulkanManager::createGraphicsPipeline(const std::vector<char> &code)
+    void VulkanManager::createGraphicsPipeline(const std::vector<uint32_t> &code)
     {
 		vk::raii::ShaderModule shaderModule = this->createShaderModule(code);
 
@@ -325,12 +325,12 @@ namespace HardLight
 
 		this->graphicsPipeline = vk::raii::Pipeline(this->device, nullptr, pipelineCreateInfoChain.get<vk::GraphicsPipelineCreateInfo>());
     }
-	[[nodiscard]] vk::raii::ShaderModule VulkanManager::createShaderModule(const std::vector<char> &code) const
+	[[nodiscard]] vk::raii::ShaderModule VulkanManager::createShaderModule(const std::vector<uint32_t> &code) const
 	{
 		vk::ShaderModuleCreateInfo createInfo
 		{
-			.codeSize = code.size() * sizeof(char), 
-			.pCode = reinterpret_cast<const uint32_t *>(code.data())
+			.codeSize = code.size() * sizeof(uint32_t), 
+			.pCode = code.data()
 		};
 		vk::raii::ShaderModule shaderModule{this->device, createInfo};
 

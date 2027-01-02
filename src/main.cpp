@@ -2,7 +2,6 @@
 
 #include <SDL3/SDL_log.h>
 
-
 #include <cstdint>
 #include <fstream>
 #include <sqlite3.h>
@@ -20,6 +19,19 @@ static std::vector<char> readFile(const std::string& filename)
 	file.read(buffer.data(), static_cast<std::streamsize>(buffer.size()));
 	file.close();
 	return buffer;
+}
+
+static std::vector<uint32_t> blobToShaderCode(const void* blob, size_t size)
+{
+    if (size == 0 || size % sizeof(uint32_t) != 0)
+    {
+        throw std::runtime_error("Invalid SPIR-V blob size");
+    }
+
+    std::vector<uint32_t> code(size / sizeof(uint32_t));
+    std::memcpy(code.data(), blob, size);
+
+    return code;
 }
 
 int main(int argc, char* argv[])
@@ -65,7 +77,8 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    std::vector<char> code = readFile("slang.spv");
+    std::vector<char> blob = readFile("slang.spv");
+    std::vector<uint32_t> code = blobToShaderCode(blob.data(), blob.size());
     hlEngine.GetVulkanManager()->SetShader(code);
 
     hlEngine.MainLoop();
